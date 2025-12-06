@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Registro - Versión compañero</title>
+  <style>
+    :root{
+      --bg-1: #0f1724;
+      --bg-2: #071029;
+      --card: rgba(255,255,255,0.04);
+      --glass: rgba(255,255,255,0.03);
+      --text: #e6eef8;
+      --muted: #9fb0c8;
+      --accent-a: #7c3aed; /* violeta */
+      --accent-b: #06b6d4; /* cian */
+      --accent-c: #f97316; /* naranja */
+      --success: #10b981;
+      --radius: 12px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter,Segoe UI,Roboto,system-ui,-apple-system,Arial;background:
+      radial-gradient(1200px 600px at 10% 10%, rgba(124,58,237,0.10), transparent),
+      radial-gradient(1000px 500px at 90% 90%, rgba(6,182,212,0.06), transparent),
+      linear-gradient(180deg,var(--bg-1),var(--bg-2));
+      color:var(--text);-webkit-font-smoothing:antialiased;padding:32px;}
+    .wrap{max-width:1100px;margin:0 auto;display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}
+    .panel{
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border:1px solid rgba(255,255,255,0.04);
+      border-radius:var(--radius);
+      padding:18px;
+      box-shadow: 0 10px 30px rgba(2,6,23,0.6);
+      width:100%;
+      max-width:520px;
+      backdrop-filter: blur(6px);
+    }
+    .panel h2{margin:0 0 6px 0;font-size:1.05rem}
+    .panel p{margin:0 0 14px 0;color:var(--muted);font-size:0.9rem}
+
+    .inputs{display:flex;flex-direction:column;gap:10px}
+    .field{
+      display:flex;flex-direction:column;gap:6px;
+    }
+    .field label{font-size:0.78rem;color:var(--muted)}
+    input[type="text"]{
+      padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      color:var(--text);outline:none;transition:box-shadow .15s, border-color .12s;
+      font-size:0.95rem;
+    }
+    input[type="text"]:focus{box-shadow:0 8px 30px rgba(124,58,237,0.12);border-color:rgba(124,58,237,0.35)}
+
+    .actions{display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:6px}
+    button.primary{
+      background:linear-gradient(90deg,var(--accent-a),var(--accent-b));
+      color:white;padding:10px 14px;border:none;border-radius:10px;cursor:pointer;font-weight:600;
+      box-shadow:0 8px 22px rgba(7,10,22,0.6), 0 6px 18px rgba(124,58,237,0.14);
+    }
+    button.ghost{
+      background:transparent;color:var(--muted);border:1px solid rgba(255,255,255,0.03);padding:8px 12px;border-radius:8px;cursor:pointer;
+    }
+
+    /* Table area */
+    .table-card{
+      flex:1 1 520px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:var(--radius);padding:14px;border:1px solid rgba(255,255,255,0.04);
+      min-width:360px;backdrop-filter: blur(6px);
+    }
+    .table-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+    .table-head h3{margin:0;font-size:1rem}
+    .table-head .count{color:var(--muted);font-size:0.9rem}
+
+    table{width:100%;border-collapse:collapse;font-size:0.95rem;color:var(--text)}
+    thead th{font-weight:600;color:var(--muted);text-align:left;padding:10px 8px;border-bottom:1px solid rgba(255,255,255,0.03)}
+    tbody td{padding:12px 8px;border-bottom:1px dashed rgba(255,255,255,0.02);vertical-align:middle}
+    tbody tr{transition:transform .12s, background .12s}
+    tbody tr:hover{transform:translateY(-3px);background:linear-gradient(90deg, rgba(124,58,237,0.03), rgba(6,182,212,0.02))}
+
+    .id-col{width:120px;color:var(--muted);font-size:0.85rem}
+    .name-col{display:flex;align-items:center;gap:10px}
+    .pill{
+      min-width:36px;height:36px;border-radius:10px;display:inline-grid;place-items:center;font-weight:700;color:white;
+      box-shadow:0 8px 18px rgba(2,6,23,0.6);
+    }
+    .pill.a{background:var(--accent-a)}
+    .pill.b{background:var(--accent-b)}
+    .pill.c{background:var(--accent-c)}
+    .pill.d{background:var(--success)}
+
+    .td-actions{text-align:right;white-space:nowrap}
+    .btn-icon{
+      background:transparent;border:none;color:var(--text);cursor:pointer;padding:8px;border-radius:8px;margin-left:8px;
+      transition:background .12s, transform .08s;
+    }
+    .btn-icon:hover{background:rgba(255,255,255,0.03);transform:translateY(-2px)}
+    .btn-edit{color:var(--accent-b)}
+    .btn-del{color:var(--accent-c)}
+
+    /* small fade-in for new rows */
+    @keyframes fadeInUp {
+      from { opacity:0; transform: translateY(6px); }
+      to { opacity:1; transform: translateY(0); }
+    }
+    .fade-in { animation: fadeInUp .35s ease both }
+
+    @media (max-width:900px){
+      .wrap{flex-direction:column;align-items:stretch}
+      .panel,.table-card{max-width:none;width:100%}
+      .td-actions{text-align:left}
+      .id-col{display:none}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="panel" aria-labelledby="form-title">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <div>
+          <h2 id="form-title">Formulario</h2>
+          <p>Versión oscura — para compartir con un compañero.</p>
+        </div>
+        <div style="text-align:right;color:var(--muted);font-size:0.9rem">Demo local</div>
+      </div>
+
+      <div class="inputs" role="form" aria-label="Registro">
+        <div class="field">
+          <label for="nombre">Nombre</label>
+          <input id="nombre" type="text" placeholder="Ej: Ana">
+        </div>
+        <div class="field">
+          <label for="apellido">Apellido</label>
+          <input id="apellido" type="text" placeholder="Ej: Gómez">
+        </div>
+        <div class="field">
+          <label for="telefono">Teléfono</label>
+          <input id="telefono" type="text" placeholder="+34 600 000 000">
+        </div>
+
+        <div class="actions">
+          <button class="ghost" type="button" id="limpiarVisible" onclick="(function(){document.getElementById('nombre').value='';document.getElementById('apellido').value='';document.getElementById('telefono').value='';})()">Limpiar</button>
+          <button class="primary" id="btnGuardar">Guardar</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="table-card" aria-labelledby="list-title">
+      <div class="table-head">
+        <h3 id="list-title">Contactos</h3>
+        <div class="count" id="count">0</div>
+      </div>
+
+      <div style="overflow:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th class="id-col">Id</th>
+              <th>Nombre</th>
+              <th>Apellido</th>
+              <th>Teléfono</th>
+              <th class="td-actions" style="text-align:right">Opciones</th>
+            </tr>
+          </thead>
+          <tbody id="datos"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let inpNombre = document.getElementById("nombre");
+    let inpApellido = document.getElementById("apellido");
+    let inpTelefono = document.getElementById("telefono");
+    let registro = [];
+
+    const updateCount = () => {
+      document.getElementById('count').textContent = registro.length;
+    };
+
+    document.getElementById("btnGuardar").addEventListener("click", () => {
+      if (inpNombre.value.trim() === "") {
+        alert("se requiere el nombre");
+      } else if (inpApellido.value.trim() === "") {
+        alert("se requiere el apellido");
+      } else if (inpTelefono.value.trim() === "") {
+        alert("se requiere el telefono");
+      } else {
+        const data = {
+          id: Date.now(),
+          nombre: inpNombre.value.trim(),
+          apellido: inpApellido.value.trim(),
+          telefono: inpTelefono.value.trim()
+        };
+        registro.push(data);
+        pintar();
+        limpiar();
+        updateCount();
+      }
+    });
+
+    function limpiar() {
+      inpNombre.value = "";
+      inpApellido.value = "";
+      inpTelefono.value = "";
+    }
+
+    function pintar() {
+      const tbody = document.getElementById("datos");
+      tbody.textContent = "";
+      registro.forEach((item, indice) => {
+        const tr = document.createElement("tr");
+        tr.className = "fade-in";
+
+        const tdId = document.createElement("td");
+        tdId.className = "id-col";
+        tdId.textContent = item.id;
+
+        const tdNombre = document.createElement("td");
+        tdNombre.className = "name-col";
+        const pill = document.createElement("div");
+        pill.className = "pill";
+        // rotate color class by index
+        const cls = ['a','b','c','d'][indice % 4];
+        pill.classList.add(cls);
+        pill.textContent = item.nombre ? item.nombre.charAt(0).toUpperCase() : "?";
+        const spanName = document.createElement("span");
+        spanName.textContent = item.nombre;
+        tdNombre.appendChild(pill);
+        tdNombre.appendChild(spanName);
+
+        const tdApellido = document.createElement("td");
+        tdApellido.textContent = item.apellido;
+
+        const tdTelefono = document.createElement("td");
+        tdTelefono.textContent = item.telefono;
+
+        const tdOpciones = document.createElement("td");
+        tdOpciones.className = "td-actions";
+
+        const btnEditar = document.createElement("button");
+        btnEditar.className = "btn-icon btn-edit";
+        btnEditar.title = "Editar";
+        btnEditar.innerText = "📝";
+        btnEditar.addEventListener("click", () => {
+          inpNombre.value = item.nombre;
+          inpApellido.value = item.apellido;
+          inpTelefono.value = item.telefono;
+          registro.splice(indice, 1);
+          pintar();
+          updateCount();
+        });
+
+        const btnEliminar = document.createElement("button");
+        btnEliminar.className = "btn-icon btn-del";
+        btnEliminar.title = "Eliminar";
+        btnEliminar.innerText = "🗑️";
+        btnEliminar.addEventListener("click", () => {
+          registro.splice(indice, 1);
+          pintar();
+          updateCount();
+        });
+
+        tdOpciones.appendChild(btnEditar);
+        tdOpciones.appendChild(btnEliminar);
+
+        tr.appendChild(tdId);
+        tr.appendChild(tdNombre);
+        tr.appendChild(tdApellido);
+        tr.appendChild(tdTelefono);
+        tr.appendChild(tdOpciones);
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Inicializa contador si ya hay datos
+    updateCount();
+  </script>
+</body>
+</html>
